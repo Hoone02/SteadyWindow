@@ -1,0 +1,1211 @@
+<Window x:Class="SteadyWindow.UI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:SteadyWindow.UI"
+        xmlns:ov="clr-namespace:SteadyWindow.Overlay"
+        Title="SteadyWindow" Width="860" Height="640" MinWidth="760" MinHeight="520"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Text}"
+        FontFamily="{StaticResource UiFont}" FontSize="13"
+        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="Grayscale" UseLayoutRounding="True">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <ui:EnumEqualsConverter x:Key="EnumEq"/>
+
+        <Style x:Key="Page" TargetType="StackPanel">
+            <Setter Property="Margin" Value="36,0,36,36"/>
+            <Setter Property="MaxWidth" Value="760"/>
+        </Style>
+        <Style x:Key="Value" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Sub}"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style x:Key="RowText" TargetType="StackPanel">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,12,20,12"/>
+        </Style>
+        <Style x:Key="SliderBox" TargetType="Grid">
+            <Setter Property="Width" Value="250"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="KeyCap" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Surface2}"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <DataTemplate x:Key="TargetChips">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Caps}" Text="적용 대상" Margin="4,0,0,8"/>
+                <ListBox ItemsSource="{Binding DataContext.Targets, RelativeSource={RelativeSource AncestorType=Window}}"
+                         SelectedItem="{Binding DataContext.SelectedTarget, RelativeSource={RelativeSource AncestorType=Window}}"
+                         DisplayMemberPath="Name" Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource ChipItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                </ListBox>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="224"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ================= 사이드바 ================= -->
+        <Border Background="{StaticResource Sidebar}">
+            <DockPanel Margin="14,0,14,18">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,18,0,26">
+                    <Grid Width="28" Height="28">
+                        <Ellipse Stroke="{StaticResource Accent}" StrokeThickness="2.5"/>
+                        <Ellipse Fill="{StaticResource Accent}" Width="8" Height="8"/>
+                    </Grid>
+                    <TextBlock Text="SteadyWindow" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Bottom" x:Name="VersionText" Style="{StaticResource SubText}" Margin="10,0,0,0"/>
+
+                <ListBox x:Name="Nav" SelectedIndex="0" Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource NavItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Text="&#xE80F;"/><TextBlock Text="홈" Margin="14,0,0,0"/></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Text="&#xE890;"/><TextBlock Text="기준 표시" Margin="14,0,0,0"/></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Text="&#xE706;"/><TextBlock Text="주변 어둡게" Margin="14,0,0,0"/></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Text="&#xE823;"/><TextBlock Text="휴식" Margin="14,0,0,0"/></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Text="&#xE7FC;"/><TextBlock Text="게임" Margin="14,0,0,0"/></StackPanel></ListBoxItem>
+                    <ListBoxItem><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Text="&#xE713;"/><TextBlock Text="일반" Margin="14,0,0,0"/></StackPanel></ListBoxItem>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- ================= 본문 ================= -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="44"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Style="{StaticResource ChromeButton}" Content="&#xE921;" Click="Minimize_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="최소화"/>
+                <Button Style="{StaticResource ChromeButton}" Content="&#xE8BB;" Click="Close_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="닫기"/>
+            </StackPanel>
+
+            <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedIndex, ElementName=Nav}" Background="Transparent" BorderThickness="0">
+                <TabControl.Template>
+                    <ControlTemplate TargetType="TabControl">
+                        <ContentPresenter ContentSource="SelectedContent"/>
+                    </ControlTemplate>
+                </TabControl.Template>
+                <TabControl.ItemContainerStyle>
+                    <Style TargetType="TabItem"><Setter Property="Visibility" Value="Collapsed"/></Style>
+                </TabControl.ItemContainerStyle>
+
+                <!-- ========== 홈 ========== -->
+                <TabItem>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Style="{StaticResource Page}">
+                            <TextBlock Style="{StaticResource H1}" Text="홈"/>
+                            <TextBlock Style="{StaticResource SubText}" Text="3D 게임 멀미를 줄여 주는 오버레이" Margin="0,4,0,22"/>
+
+                            <Border Style="{StaticResource Card}" Padding="24,22">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock x:Name="StatusTitle" FontSize="20" FontWeight="SemiBold"/>
+                                            <TextBlock x:Name="StatusSub" Style="{StaticResource SubText}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding App.OverlayEnabled}" ToolTip="오버레이 켜기/끄기 (Ctrl+Alt+S)">
+                                            <CheckBox.LayoutTransform><ScaleTransform ScaleX="1.25" ScaleY="1.25"/></CheckBox.LayoutTransform>
+                                        </CheckBox>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" Margin="0,20,0,16"/>
+                                    <UniformGrid Columns="3">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource SubText}" Text="방송·녹화"/>
+                                            <TextBlock x:Name="CaptureText" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource SubText}" Text="다음 휴식"/>
+                                            <TextBlock x:Name="NextBreakText" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource SubText}" Text="화면 움직임"/>
+                                            <ProgressBar x:Name="MotionMeterHome" Minimum="0" Maximum="1" Margin="0,12,12,0"/>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <TextBlock x:Name="FullscreenStatusText" Style="{StaticResource SubText}" Margin="0,14,0,0" Visibility="Collapsed"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Caps}" Text="멀미 보호 강도"/>
+                            <Border Style="{StaticResource Card}" Padding="20,18">
+                                <StackPanel>
+                                    <Border Style="{StaticResource SegmentBar}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="PresetOff" Style="{StaticResource Segment}" GroupName="Preset" Tag="0" Content="끄기" Width="92" Checked="Preset_Checked"/>
+                                            <RadioButton x:Name="PresetLow" Style="{StaticResource Segment}" GroupName="Preset" Tag="1" Content="약하게" Width="92" Checked="Preset_Checked"/>
+                                            <RadioButton x:Name="PresetMid" Style="{StaticResource Segment}" GroupName="Preset" Tag="2" Content="보통 · 추천" Width="112" Checked="Preset_Checked"/>
+                                            <RadioButton x:Name="PresetHigh" Style="{StaticResource Segment}" GroupName="Preset" Tag="3" Content="강하게" Width="92" Checked="Preset_Checked"/>
+                                            <RadioButton x:Name="PresetMax" Style="{StaticResource Segment}" GroupName="Preset" Tag="4" Content="최대" Width="92" Checked="Preset_Checked"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBlock x:Name="PresetDesc" Style="{StaticResource SubText}" Margin="2,12,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Caps}" Text="빠른 설정"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="중앙 기준점"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="화면 가운데 움직이지 않는 점"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding Overlay.CrosshairEnabled}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="십자 기준선"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="화면을 가로지르는 고정된 가로·세로선"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding Overlay.LinesEnabled}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="가장자리 표시"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="화면 네 변 가운데에만 굵은 십자 막대"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding Overlay.EdgeMarksEnabled}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="점 타일"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="화면 전체에 깔리는 고정된 점 무늬"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding Overlay.DotGridEnabled}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="움직일 때 가장자리 어둡게"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="빠르게 돌 때만 어두워지고 멈추면 사라져요"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding Overlay.DynamicVignetteEnabled}"/>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,14" Visibility="{Binding Overlay.DynamicVignetteEnabled, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource SubText}" Text="어둡기 강도" VerticalAlignment="Center" Margin="0"/>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="0" Maximum="1" Value="{Binding Overlay.DynamicVignetteMax}"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding Overlay.DynamicVignetteMax, StringFormat={}{0:P0}}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="고정 프레임"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="화면 둘레에 움직이지 않는 테두리"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding Overlay.FrameEnabled}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="게임할 때만 표시"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="바탕화면이나 브라우저에서는 숨겨요"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding App.AutoProfileMode}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                                <Grid Style="{StaticResource Row}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Style="{StaticResource RowText}">
+                                        <TextBlock Style="{StaticResource Body}" Text="지금 멀미는 어떤가요?"/>
+                                        <TextBlock Style="{StaticResource SubText}" Text="기록하면 휴식 간격이 나에게 맞게 조정돼요"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="기록하기" Click="RecordSymptom_Click" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ========== 중앙 기준점 ========== -->
+                <TabItem>
+                    <DockPanel>
+                        <!-- 위쪽 고정: 제목, 적용 대상, 미리보기 (스크롤해도 항상 보인다) -->
+                        <StackPanel DockPanel.Dock="Top" Margin="36,0,36,8" MaxWidth="760">
+                            <TextBlock Style="{StaticResource H1}" Text="기준 표시"/>
+                            <TextBlock Style="{StaticResource SubText}" Text="움직이지 않는 점·선·무늬가 눈의 기준이 되어 멀미를 줄여요. 여러 개를 함께 켜도 돼요." Margin="0,4,0,14"/>
+                            <StackPanel DataContext="{Binding Overlay}">
+                    <!-- 실시간 미리보기: 실제 오버레이와 같은 코드로, 게임과 같은 크기로 그린다 -->
+                    <Border x:Name="PreviewBox" Height="150" CornerRadius="12" Margin="0" ClipToBounds="True">
+                        <Grid>
+                            <ov:OverlayRenderer x:Name="PreviewRenderer" ShowFrame="False"/>
+                            <TextBlock Text="미리보기 · 실제 크기" FontSize="11" Margin="12,10" Opacity="0.6"
+                                       Foreground="{Binding Tag, ElementName=PreviewBox}" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource SegmentBar}" HorizontalAlignment="Right" Margin="0,8,0,4" Padding="2">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="PreviewDark" Style="{StaticResource Segment}" GroupName="PreviewBg" Content="어두운 배경" FontSize="11" Checked="PreviewBg_Checked" IsChecked="True"/>
+                            <RadioButton x:Name="PreviewLight" Style="{StaticResource Segment}" GroupName="PreviewBg" Content="밝은 배경" FontSize="11" Checked="PreviewBg_Checked"/>
+                            <RadioButton x:Name="PreviewScene" Style="{StaticResource Segment}" GroupName="PreviewBg" Content="게임 화면" FontSize="11" Checked="PreviewBg_Checked"/>
+                        </StackPanel>
+                    </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Style="{StaticResource Page}">
+                            <ContentControl ContentTemplate="{StaticResource TargetChips}" Content="{Binding}" Margin="0,8,0,10"/>
+
+                            <Border Style="{StaticResource Card}" DataContext="{Binding Overlay}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="사용"/></StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding CrosshairEnabled}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <StackPanel Margin="0,14,0,14">
+                                        <TextBlock Style="{StaticResource Body}" Text="모양" Margin="0,0,0,10"/>
+                                        <Border Style="{StaticResource SegmentBar}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton Style="{StaticResource Segment}" GroupName="Shape" IsChecked="{Binding CrosshairShape, Converter={StaticResource EnumEq}, ConverterParameter=Dot}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <ui:CrosshairIcon Shape="Dot" Brush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Margin="0,0,6,0"/>
+                                                        <TextBlock Text="점" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </RadioButton>
+                                                <RadioButton Style="{StaticResource Segment}" GroupName="Shape" IsChecked="{Binding CrosshairShape, Converter={StaticResource EnumEq}, ConverterParameter=Cross}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <ui:CrosshairIcon Shape="Cross" Brush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Margin="0,0,6,0"/>
+                                                        <TextBlock Text="십자" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </RadioButton>
+                                                <RadioButton Style="{StaticResource Segment}" GroupName="Shape" IsChecked="{Binding CrosshairShape, Converter={StaticResource EnumEq}, ConverterParameter=CrossDot}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <ui:CrosshairIcon Shape="CrossDot" Brush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Margin="0,0,6,0"/>
+                                                        <TextBlock Text="십자+점" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </RadioButton>
+                                                <RadioButton Style="{StaticResource Segment}" GroupName="Shape" IsChecked="{Binding CrosshairShape, Converter={StaticResource EnumEq}, ConverterParameter=Circle}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <ui:CrosshairIcon Shape="Circle" Brush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Margin="0,0,6,0"/>
+                                                        <TextBlock Text="원" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </RadioButton>
+                                                <RadioButton Style="{StaticResource Segment}" GroupName="Shape" IsChecked="{Binding CrosshairShape, Converter={StaticResource EnumEq}, ConverterParameter=CircleDot}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <ui:CrosshairIcon Shape="CircleDot" Brush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Margin="0,0,6,0"/>
+                                                        <TextBlock Text="원+점" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </RadioButton>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="색"/></StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource Swatch}" Background="#FFFFFF" Tag="#FFFFFFFF" Click="CrosshairColor_Click" ToolTip="흰색"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#9CA3AF" Tag="#FF9CA3AF" Click="CrosshairColor_Click" ToolTip="회색"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#00FF66" Tag="#FF00FF66" Click="CrosshairColor_Click" ToolTip="초록"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#FF3B3B" Tag="#FFFF3B3B" Click="CrosshairColor_Click" ToolTip="빨강"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#FFD400" Tag="#FFFFD400" Click="CrosshairColor_Click" ToolTip="노랑"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#00E5FF" Tag="#FF00E5FF" Click="CrosshairColor_Click" ToolTip="하늘"/>
+                                            <ui:ColorPickButton ColorText="{Binding CrosshairColor}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="크기"/></StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="2" Maximum="40" Value="{Binding CrosshairSize}"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding CrosshairSize, StringFormat={}{0:0}}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="진하기"/></StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="0.1" Maximum="1" Value="{Binding CrosshairOpacity}"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding CrosshairOpacity, StringFormat={}{0:P0}}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="검은 테두리"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="밝은 화면에서도 잘 보여요"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding CrosshairOutline}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+
+                                    <ToggleButton x:Name="CrossAdvanced" Style="{StaticResource Disclosure}" Content="고급 설정"/>
+                                    <StackPanel Visibility="{Binding IsChecked, ElementName=CrossAdvanced, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="선 두께"/></StackPanel>
+                                            <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                                <Slider Minimum="1" Maximum="10" Value="{Binding CrosshairThickness}"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding CrosshairThickness, StringFormat={}{0:0.0}}"/>
+                                            </Grid>
+                                        </Grid>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="가로 위치"/></StackPanel>
+                                            <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                                <Slider Minimum="-300" Maximum="300" Value="{Binding CrosshairOffsetX}" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding CrosshairOffsetX, StringFormat={}{0:0}}"/>
+                                            </Grid>
+                                        </Grid>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="세로 위치"/></StackPanel>
+                                            <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                                <Slider Minimum="-300" Maximum="300" Value="{Binding CrosshairOffsetY}" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding CrosshairOffsetY, StringFormat={}{0:0}}"/>
+                                            </Grid>
+                                        </Grid>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="색 코드"/></StackPanel>
+                                            <TextBox Grid.Column="1" Width="250" VerticalAlignment="Center" Text="{Binding CrosshairColor, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Caps}" Text="십자 기준선"/>
+                            <Border Style="{StaticResource Card}" DataContext="{Binding Overlay}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="상하좌우 기준선"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="화면을 가로지르는 고정된 선이 수평선처럼 넓은 시야에서 기준이 돼요."/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding LinesEnabled}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="방향"/></StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton Style="{StaticResource Segment}" GroupName="LineDir" Content="가로+세로" IsChecked="{Binding LineDirection, Converter={StaticResource EnumEq}, ConverterParameter=Both}"/>
+                                                <RadioButton Style="{StaticResource Segment}" GroupName="LineDir" Content="가로만" IsChecked="{Binding LineDirection, Converter={StaticResource EnumEq}, ConverterParameter=Horizontal}"/>
+                                                <RadioButton Style="{StaticResource Segment}" GroupName="LineDir" Content="세로만" IsChecked="{Binding LineDirection, Converter={StaticResource EnumEq}, ConverterParameter=Vertical}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="길이"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="끝까지 올리면 화면 끝까지 이어져요"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="0.05" Maximum="1" Value="{Binding LineLength}"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding LineLength, StringFormat={}{0:P0}}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="가운데 비우기"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="끝까지 올리면 가장자리 근처에만 선이 남아요"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="0" Maximum="0.95" Value="{Binding LineGapRatio}"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding LineGapRatio, StringFormat={}{0:P0}}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="두께"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="1" Maximum="6" Value="{Binding LineThickness}"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding LineThickness, StringFormat={}{0:0.0}}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="진하기"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="은은할수록 덜 거슬려요"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="0.05" Maximum="1" Value="{Binding LineOpacity}"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding LineOpacity, StringFormat={}{0:P0}}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="색"/></StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource Swatch}" Background="#FFFFFF" Tag="#FFFFFFFF" Click="LineColor_Click" ToolTip="흰색"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#9CA3AF" Tag="#FF9CA3AF" Click="LineColor_Click" ToolTip="회색"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#00FF66" Tag="#FF00FF66" Click="LineColor_Click" ToolTip="초록"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#FF3B3B" Tag="#FFFF3B3B" Click="LineColor_Click" ToolTip="빨강"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#FFD400" Tag="#FFFFD400" Click="LineColor_Click" ToolTip="노랑"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#00E5FF" Tag="#FF00E5FF" Click="LineColor_Click" ToolTip="하늘"/>
+                                            <ui:ColorPickButton ColorText="{Binding LineColor}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="검은 테두리"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="밝은 화면에서도 선이 잘 보여요"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding LineOutline}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Caps}" Text="가장자리 표시"/>
+                            <Border Style="{StaticResource Card}" DataContext="{Binding Overlay}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="가장자리 십자 표시"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="화면 네 변의 가운데에만 굵은 막대를 그려요. 가운데 시야는 가리지 않아요."/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding EdgeMarksEnabled}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="위치"/></StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton Style="{StaticResource Segment}" GroupName="EdgeDir" Content="상하좌우" IsChecked="{Binding EdgeMarkDirection, Converter={StaticResource EnumEq}, ConverterParameter=Both}"/>
+                                                <RadioButton Style="{StaticResource Segment}" GroupName="EdgeDir" Content="좌우만" IsChecked="{Binding EdgeMarkDirection, Converter={StaticResource EnumEq}, ConverterParameter=Horizontal}"/>
+                                                <RadioButton Style="{StaticResource Segment}" GroupName="EdgeDir" Content="상하만" IsChecked="{Binding EdgeMarkDirection, Converter={StaticResource EnumEq}, ConverterParameter=Vertical}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="길이"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="가장자리에서 안쪽으로 들어오는 길이"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="8" Maximum="400" Value="{Binding EdgeMarkLength}" IsSnapToTickEnabled="True" TickFrequency="2"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding EdgeMarkLength, StringFormat={}{0:0}px}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="두께"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="2" Maximum="40" Value="{Binding EdgeMarkThickness}" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding EdgeMarkThickness, StringFormat={}{0:0}px}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="진하기"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="0.05" Maximum="1" Value="{Binding EdgeMarkOpacity}"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding EdgeMarkOpacity, StringFormat={}{0:P0}}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="색"/></StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource Swatch}" Background="#FFFFFF" Tag="#FFFFFFFF" Click="EdgeColor_Click" ToolTip="흰색"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#9CA3AF" Tag="#FF9CA3AF" Click="EdgeColor_Click" ToolTip="회색"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#000000" Tag="#FF000000" Click="EdgeColor_Click" ToolTip="검정"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#00FF66" Tag="#FF00FF66" Click="EdgeColor_Click" ToolTip="초록"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#FF3B3B" Tag="#FFFF3B3B" Click="EdgeColor_Click" ToolTip="빨강"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#FFD400" Tag="#FFFFD400" Click="EdgeColor_Click" ToolTip="노랑"/>
+                                            <ui:ColorPickButton ColorText="{Binding EdgeMarkColor}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="검은 테두리"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="밝은 화면에서도 잘 보여요"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding EdgeMarkOutline}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Caps}" Text="점 타일"/>
+                            <Border Style="{StaticResource Card}" DataContext="{Binding Overlay}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="점 타일"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="화면 전체에 고정된 점 무늬를 깔아요. 화면이 움직여도 점은 그대로라 시야 전체에 기준이 생겨요."/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding DotGridEnabled}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="배치"/></StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource SegmentBar}" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton Style="{StaticResource Segment}" GroupName="DotPattern" Content="바둑판" IsChecked="{Binding DotGridPattern, Converter={StaticResource EnumEq}, ConverterParameter=Grid}"/>
+                                                <RadioButton Style="{StaticResource Segment}" GroupName="DotPattern" Content="엇갈림" IsChecked="{Binding DotGridPattern, Converter={StaticResource EnumEq}, ConverterParameter=Staggered}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="간격"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="점과 점 사이 거리"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="20" Maximum="400" Value="{Binding DotGridSpacing}" IsSnapToTickEnabled="True" TickFrequency="2"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding DotGridSpacing, StringFormat={}{0:0}px}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="점 크기"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="1" Maximum="20" Value="{Binding DotGridSize}" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding DotGridSize, StringFormat={}{0:0}px}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="가운데 비우기"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="가운데는 비우고 주변에만 점을 깔아요"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="0" Maximum="0.95" Value="{Binding DotGridCenterGap}"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding DotGridCenterGap, StringFormat={}{0:P0}}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="진하기"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="은은할수록 덜 거슬려요"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="0.05" Maximum="1" Value="{Binding DotGridOpacity}"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding DotGridOpacity, StringFormat={}{0:P0}}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="색"/></StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource Swatch}" Background="#FFFFFF" Tag="#FFFFFFFF" Click="DotColor_Click" ToolTip="흰색"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#9CA3AF" Tag="#FF9CA3AF" Click="DotColor_Click" ToolTip="회색"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#000000" Tag="#FF000000" Click="DotColor_Click" ToolTip="검정"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#00FF66" Tag="#FF00FF66" Click="DotColor_Click" ToolTip="초록"/>
+                                            <Button Style="{StaticResource Swatch}" Background="#FFD400" Tag="#FFFFD400" Click="DotColor_Click" ToolTip="노랑"/>
+                                            <ui:ColorPickButton ColorText="{Binding DotGridColor}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="검은 테두리"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="밝은 화면에서도 점이 잘 보여요"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding DotGridOutline}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- ========== 주변 어둡게 ========== -->
+                <TabItem>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Style="{StaticResource Page}">
+                            <TextBlock Style="{StaticResource H1}" Text="주변 어둡게"/>
+                            <TextBlock Style="{StaticResource SubText}" Text="멀미는 주로 시야 가장자리의 움직임 때문에 생겨요. 가장자리를 어둡게 해서 자극을 줄여요." Margin="0,4,0,22"/>
+                            <ContentControl ContentTemplate="{StaticResource TargetChips}" Content="{Binding}" Margin="0,0,0,10"/>
+
+                            <StackPanel DataContext="{Binding Overlay}">
+                                <TextBlock Style="{StaticResource Caps}" Text="움직일 때만 · 추천" Margin="4,0,0,8"/>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}">
+                                                <TextBlock Style="{StaticResource Body}" Text="움직임 감지"/>
+                                                <TextBlock Style="{StaticResource SubText}" Text="화면이 빠르게 움직일 때만 어두워지고, 멈추면 사라져요"/>
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding DynamicVignetteEnabled}"/>
+                                        </Grid>
+                                        <Border Style="{StaticResource Divider}"/>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}">
+                                                <TextBlock Style="{StaticResource Body}" Text="어둡기 강도"/>
+                                                <TextBlock Style="{StaticResource SubText}" Text="빠르게 움직일 때 얼마나 진하게 어두워질지 (단축키 Ctrl+Alt+위/아래)"/>
+                                            </StackPanel>
+                                            <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                                <Slider Minimum="0" Maximum="1" Value="{Binding DynamicVignetteMax}"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding DynamicVignetteMax, StringFormat={}{0:P0}}"/>
+                                            </Grid>
+                                        </Grid>
+                                        <Border Style="{StaticResource Divider}"/>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}">
+                                                <TextBlock Style="{StaticResource Body}" Text="가려지는 범위"/>
+                                                <TextBlock Style="{StaticResource SubText}" Text="클수록 가운데 가까이까지 어두워져요 (항상 어둡게에도 적용)"/>
+                                            </StackPanel>
+                                            <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                                <Slider Minimum="0.2" Maximum="1" Value="{Binding VignetteSize}"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding VignetteSize, StringFormat={}{0:P0}}"/>
+                                            </Grid>
+                                        </Grid>
+                                        <Border Style="{StaticResource Divider}"/>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}">
+                                                <TextBlock Style="{StaticResource Body}" Text="민감도"/>
+                                                <TextBlock Style="{StaticResource SubText}" Text="높을수록 작은 움직임에도 반응해요"/>
+                                            </StackPanel>
+                                            <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                                <Slider Minimum="0" Maximum="1" Value="{Binding MotionSensitivity}"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding MotionSensitivity, StringFormat={}{0:P0}}"/>
+                                            </Grid>
+                                        </Grid>
+                                        <Border Style="{StaticResource Divider}"/>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}">
+                                                <TextBlock Style="{StaticResource Body}" Text="지금 움직임"/>
+                                                <TextBlock x:Name="MotionStatusText" Style="{StaticResource SubText}"/>
+                                            </StackPanel>
+                                            <ProgressBar x:Name="MotionMeter" Grid.Column="1" Width="250" Minimum="0" Maximum="1" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Border Style="{StaticResource Divider}"/>
+                                        <ToggleButton x:Name="VigAdvanced" Style="{StaticResource Disclosure}" Content="고급 설정"/>
+                                        <StackPanel Visibility="{Binding IsChecked, ElementName=VigAdvanced, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                                            <Grid Style="{StaticResource Row}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <StackPanel Style="{StaticResource RowText}">
+                                                    <TextBlock Style="{StaticResource Body}" Text="어두워지는 시간"/>
+                                                    <TextBlock Style="{StaticResource SubText}" Text="길수록 천천히 스며들어요"/>
+                                                </StackPanel>
+                                                <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                                    <Slider Minimum="0.03" Maximum="0.6" Value="{Binding AttackSeconds}"/>
+                                                    <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding AttackSeconds, StringFormat={}{0:0.00}초}"/>
+                                                </Grid>
+                                            </Grid>
+                                            <Grid Style="{StaticResource Row}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <StackPanel Style="{StaticResource RowText}">
+                                                    <TextBlock Style="{StaticResource Body}" Text="걷히는 시간"/>
+                                                    <TextBlock Style="{StaticResource SubText}" Text="길수록 천천히 사라져요"/>
+                                                </StackPanel>
+                                                <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                                    <Slider Minimum="0.1" Maximum="2" Value="{Binding ReleaseSeconds}"/>
+                                                    <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding ReleaseSeconds, StringFormat={}{0:0.00}초}"/>
+                                                </Grid>
+                                            </Grid>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Style="{StaticResource Caps}" Text="항상"/>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}">
+                                                <TextBlock Style="{StaticResource Body}" Text="항상 살짝 어둡게"/>
+                                                <TextBlock Style="{StaticResource SubText}" Text="움직임과 상관없이 가장자리를 늘 어둡게 해요"/>
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding StaticVignetteEnabled}"/>
+                                        </Grid>
+                                        <Border Style="{StaticResource Divider}"/>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="어둡기"/></StackPanel>
+                                            <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                                <Slider Minimum="0" Maximum="1" Value="{Binding StaticVignetteStrength}"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding StaticVignetteStrength, StringFormat={}{0:P0}}"/>
+                                            </Grid>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Style="{StaticResource Caps}" Text="고정 프레임"/>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}">
+                                                <TextBlock Style="{StaticResource Body}" Text="창틀 테두리"/>
+                                                <TextBlock Style="{StaticResource SubText}" Text="창밖을 보듯 움직이지 않는 테두리가 기준이 돼요"/>
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding FrameEnabled}"/>
+                                        </Grid>
+                                        <Border Style="{StaticResource Divider}"/>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="두께"/></StackPanel>
+                                            <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                                <Slider Minimum="4" Maximum="160" Value="{Binding FrameThickness}"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding FrameThickness, StringFormat={}{0:0}}"/>
+                                            </Grid>
+                                        </Grid>
+                                        <Border Style="{StaticResource Divider}"/>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="진하기"/></StackPanel>
+                                            <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                                <Slider Minimum="0.05" Maximum="1" Value="{Binding FrameOpacity}"/>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding FrameOpacity, StringFormat={}{0:P0}}"/>
+                                            </Grid>
+                                        </Grid>
+                                        <Border Style="{StaticResource Divider}"/>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="색"/></StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Style="{StaticResource Swatch}" Background="#000000" Tag="#FF000000" Click="FrameColor_Click" ToolTip="검정"/>
+                                                <Button Style="{StaticResource Swatch}" Background="#2E2E33" Tag="#FF2E2E33" Click="FrameColor_Click" ToolTip="진회색"/>
+                                                <Button Style="{StaticResource Swatch}" Background="#6B7280" Tag="#FF6B7280" Click="FrameColor_Click" ToolTip="회색"/>
+                                                <Button Style="{StaticResource Swatch}" Background="#FFFFFF" Tag="#FFFFFFFF" Click="FrameColor_Click" ToolTip="흰색"/>
+                                                <Button Style="{StaticResource Swatch}" Background="#1E3A5F" Tag="#FF1E3A5F" Click="FrameColor_Click" ToolTip="남색"/>
+                                                <Button Style="{StaticResource Swatch}" Background="#4A3728" Tag="#FF4A3728" Click="FrameColor_Click" ToolTip="갈색"/>
+                                                <ui:ColorPickButton ColorText="{Binding FrameColor}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Border Style="{StaticResource Divider}"/>
+                                        <Grid Style="{StaticResource Row}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <StackPanel Style="{StaticResource RowText}">
+                                                <TextBlock Style="{StaticResource Body}" Text="색 코드"/>
+                                                <TextBlock Style="{StaticResource SubText}" Text="원하는 색을 직접 넣을 수 있어요 (예: #FF000000)"/>
+                                            </StackPanel>
+                                            <Grid Grid.Column="1" Width="250" VerticalAlignment="Center">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                                <Border Width="26" Height="26" CornerRadius="6" Margin="0,0,8,0" BorderBrush="{StaticResource Surface3}" BorderThickness="1"
+                                                        Background="{Binding FrameColor}"/>
+                                                <TextBox Grid.Column="1" Text="{Binding FrameColor, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </Grid>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ========== 휴식 ========== -->
+                <TabItem>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Style="{StaticResource Page}">
+                            <TextBlock Style="{StaticResource H1}" Text="휴식"/>
+                            <TextBlock Style="{StaticResource SubText}" Text="멀미는 시간이 지날수록 쌓여요. 심해지기 전에 쉬면 훨씬 빨리 회복돼요." Margin="0,4,0,22"/>
+
+                            <Border Style="{StaticResource Card}" Padding="24,20">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="BreakStatusText" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="SymptomSummaryText" Style="{StaticResource SubText}" Margin="0,6,0,0"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="멀미 기록하기" Click="RecordSymptom_Click" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Caps}" Text="알림"/>
+                            <Border Style="{StaticResource Card}" DataContext="{Binding App.Wellness}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="휴식 알림"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="오버레이가 켜져 있는 시간만 세요"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding BreakReminderEnabled}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="이만큼 하면 알림"/></StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="5" Maximum="120" Value="{Binding PlayMinutes}" IsSnapToTickEnabled="True" TickFrequency="5"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding PlayMinutes, StringFormat={}{0:0}분}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="쉬는 시간"/></StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="1" Maximum="30" Value="{Binding BreakMinutes}" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding BreakMinutes, StringFormat={}{0:0}분}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="미루기"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="알림에서 '나중에'를 누르면 이만큼 뒤에 다시 알려요"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="1" Style="{StaticResource SliderBox}">
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                            <Slider Minimum="1" Maximum="30" Value="{Binding SnoozeMinutes}" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Value}" Text="{Binding SnoozeMinutes, StringFormat={}{0:0}분}"/>
+                                        </Grid>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="간격 자동 조정"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="멀미 기록을 보고 알림 간격을 늘리거나 줄여요"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding AutoAdjustInterval}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ========== 게임 ========== -->
+                <TabItem>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Style="{StaticResource Page}">
+                            <TextBlock Style="{StaticResource H1}" Text="게임"/>
+                            <TextBlock Style="{StaticResource SubText}" Text="게임을 자동으로 알아보고, 게임마다 다른 설정을 쓸 수 있어요." Margin="0,4,0,22"/>
+
+                            <Border Style="{StaticResource Card}" Padding="24,18">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                        <TextBlock Style="{StaticResource SubText}" Text="지금 앞에 있는 앱" Margin="0"/>
+                                        <TextBlock x:Name="ForegroundTitle" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock x:Name="ForegroundText" Style="{StaticResource SubText}"/>
+                                    </StackPanel>
+                                    <Button x:Name="ExcludeCurrentButton" Grid.Column="1" Style="{StaticResource GhostButton}" Content="게임 아님" VerticalAlignment="Center" Click="ExcludeCurrent_Click"
+                                            ToolTip="잘못 감지된 앱을 게임 목록에서 빼요"/>
+                                </Grid>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="게임 자동 감지"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="Steam·Epic 등 설치 폴더, Windows 게임 목록, 게임 엔진으로 알아봐요"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding App.AutoDetectGames}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="게임할 때만 표시"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="게임이 아닌 앱 위에서는 오버레이를 숨겨요"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding App.AutoProfileMode}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="게임 창에 맞추기"/>
+                                            <TextBlock Style="{StaticResource SubText}" Text="창 모드 게임은 오버레이가 게임 창 크기·위치를 따라가요"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding App.FollowGameWindow}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid Margin="0,18,0,8">
+                                <TextBlock Style="{StaticResource Caps}" Text="실행 중인 게임" Margin="4,0,0,0" VerticalAlignment="Center"/>
+                                <Button Style="{StaticResource GhostButton}" Content="새로고침" Padding="12,5" HorizontalAlignment="Right" Click="RefreshRunning_Click"/>
+                            </Grid>
+                            <Border Style="{StaticResource Card}" Padding="10,10">
+                                <StackPanel>
+                                    <ListBox x:Name="RunningGamesList" Style="{StaticResource PlainList}" MaxHeight="180">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                                    <TextBlock Foreground="{StaticResource Sub}" FontSize="12" Margin="0,2,0,0">
+                                                        <Run Text="{Binding ProcessName, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Reason, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <TextBlock x:Name="RunningGamesEmptyText" Style="{StaticResource SubText}" Margin="12,8"/>
+                                    <StackPanel Orientation="Horizontal" Margin="10,10,0,6">
+                                        <Button Style="{StaticResource PrimaryButton}" Content="이 게임 설정 따로 만들기" Margin="0,0,8,0" Click="ProfileFromRunning_Click"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="게임 아님" Click="ExcludeRunning_Click"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Caps}" Text="게임별 설정"/>
+                            <Border Style="{StaticResource Card}" Padding="20,16">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SubText}" Margin="0,0,0,12"
+                                               Text="게임 이름(창 제목에 들어 있는 글자)으로 등록해요. 등록한 게임은 '중앙 기준점'·'주변 어둡게'에서 적용 대상으로 골라 따로 설정할 수 있어요."/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <TextBox x:Name="NewProfileBox" ToolTip="예: Minecraft"/>
+                                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="추가" Margin="8,0,0,0" Click="AddProfile_Click"/>
+                                        <Button Grid.Column="2" Style="{StaticResource GhostButton}" Content="지금 앱 추가" Margin="8,0,0,0" Click="AddForeground_Click"/>
+                                    </Grid>
+                                    <ListBox x:Name="ProfileList" Style="{StaticResource PlainList}" ItemsSource="{Binding App.Profiles}" DisplayMemberPath="DisplayName" MaxHeight="150" Margin="-8,10,-8,0"/>
+                                    <StackPanel DataContext="{Binding SelectedItem, ElementName=ProfileList}" Margin="0,8,0,0">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Style.Triggers>
+                                                    <Trigger Property="DataContext" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <Border Style="{StaticResource Divider}" Margin="0,4,0,12"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="140"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                            <TextBlock Style="{StaticResource Body}" Text="게임 이름" VerticalAlignment="Center"/>
+                                            <TextBox Grid.Column="1" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" ToolTip="창 제목에 이 글자가 들어 있으면 이 설정을 써요"/>
+                                            <TextBlock Grid.Row="1" Style="{StaticResource Body}" Text="프로세스 이름" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                                            <TextBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" Text="{Binding ProcessName}"
+                                                     ToolTip="선택 사항. javaw처럼 여러 프로그램이 같이 쓰는 이름은 비워 두세요"/>
+                                        </Grid>
+                                        <Button Style="{StaticResource GhostButton}" Content="이 게임 설정 삭제" HorizontalAlignment="Left" Margin="0,12,0,0" Click="RemoveProfile_Click"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Caps}" Text="게임 아님 목록"/>
+                            <Border Style="{StaticResource Card}" Padding="10,10">
+                                <StackPanel>
+                                    <ListBox x:Name="ExcludedList" Style="{StaticResource PlainList}" ItemsSource="{Binding App.ExcludedProcesses}" MaxHeight="120"/>
+                                    <TextBlock Style="{StaticResource SubText}" Margin="12,6" Text="잘못 감지된 앱을 여기로 빼면 게임으로 보지 않아요."/>
+                                    <Button Style="{StaticResource GhostButton}" Content="선택한 앱 다시 게임으로" HorizontalAlignment="Left" Margin="10,6,0,6" Click="RemoveExcluded_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ========== 일반 ========== -->
+                <TabItem>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Style="{StaticResource Page}">
+                            <TextBlock Style="{StaticResource H1}" Text="일반"/>
+                            <TextBlock Style="{StaticResource SubText}" Text="표시, 모니터, 단축키" Margin="0,4,0,22"/>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}"><TextBlock Style="{StaticResource Body}" Text="오버레이 켜기"/></StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding App.OverlayEnabled}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="방송·녹화에서 숨기기"/>
+                                            <TextBlock x:Name="CaptureStatusText" Style="{StaticResource SubText}"/>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding App.ExcludeFromCapture}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Style="{StaticResource Row}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Style="{StaticResource RowText}">
+                                            <TextBlock Style="{StaticResource Body}" Text="자동 업데이트"/>
+                                            <TextBlock x:Name="UpdateStatusText" Style="{StaticResource SubText}" Text="켤 때마다 새 버전을 확인하고, 있으면 설치 후 다시 켜요"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Style="{StaticResource GhostButton}" Content="지금 확인" Padding="12,5" Margin="0,0,14,0" VerticalAlignment="Center" Click="CheckUpdate_Click"/>
+                                        <CheckBox Grid.Column="2" Style="{StaticResource Switch}" IsChecked="{Binding App.AutoUpdate}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Caps}" Text="모니터"/>
+                            <Border Style="{StaticResource Card}" Padding="10,10">
+                                <StackPanel>
+                                    <ListBox x:Name="MonitorList" Style="{StaticResource PlainList}" DisplayMemberPath="Label" SelectionChanged="MonitorList_SelectionChanged"/>
+                                    <TextBlock Style="{StaticResource SubText}" Margin="12,6" Text="'게임 창에 맞추기'가 켜져 있으면 게임이 있는 모니터를 자동으로 따라가요."/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Caps}" Text="단축키"/>
+                            <Border Style="{StaticResource Card}" Padding="20,14">
+                                <StackPanel>
+                                    <Grid Margin="0,6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl + Alt + S" FontSize="12" Foreground="{StaticResource Text}"/></Border>
+                                        <TextBlock Grid.Column="1" Style="{StaticResource Body}" Text="오버레이 켜기 / 끄기" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl + Alt + C" FontSize="12" Foreground="{StaticResource Text}"/></Border>
+                                        <TextBlock Grid.Column="1" Style="{StaticResource Body}" Text="중앙 기준점" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl + Alt + V" FontSize="12" Foreground="{StaticResource Text}"/></Border>
+                                        <TextBlock Grid.Column="1" Style="{StaticResource Body}" Text="주변 어둡게" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl + Alt + F" FontSize="12" Foreground="{StaticResource Text}"/></Border>
+                                        <TextBlock Grid.Column="1" Style="{StaticResource Body}" Text="고정 프레임" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl + Alt + ↑ / ↓" FontSize="12" Foreground="{StaticResource Text}"/></Border>
+                                        <TextBlock Grid.Column="1" Style="{StaticResource Body}" Text="움직일 때 어둡기 올리기 / 내리기" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl + Alt + B" FontSize="12" Foreground="{StaticResource Text}"/></Border>
+                                        <TextBlock Grid.Column="1" Style="{StaticResource Body}" Text="멀미 기록하기" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl + Alt + L" FontSize="12" Foreground="{StaticResource Text}"/></Border>
+                                        <TextBlock Grid.Column="1" Style="{StaticResource Body}" Text="십자 기준선" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl + Alt + E" FontSize="12" Foreground="{StaticResource Text}"/></Border>
+                                        <TextBlock Grid.Column="1" Style="{StaticResource Body}" Text="가장자리 표시" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Grid Margin="0,6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl + Alt + D" FontSize="12" Foreground="{StaticResource Text}"/></Border>
+                                        <TextBlock Grid.Column="1" Style="{StaticResource Body}" Text="점 타일" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <TextBlock x:Name="HotkeyFailText" Style="{StaticResource SubText}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Style="{StaticResource Caps}" Text="게임 설정 팁"/>
+                            <Border Style="{StaticResource Card}" Padding="20,16">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Body}" Text="시야각(FOV)을 넓히세요" FontWeight="SemiBold"/>
+                                    <TextBlock Style="{StaticResource SubText}" Text="PC 1인칭 게임은 90~100 이상이 편해요" Margin="0,2,0,12"/>
+                                    <TextBlock Style="{StaticResource Body}" Text="화면 흔들림·모션 블러를 끄세요" FontWeight="SemiBold"/>
+                                    <TextBlock Style="{StaticResource SubText}" Text="걸을 때 화면이 출렁이는 효과(head bob)도 꺼 주세요" Margin="0,2,0,12"/>
+                                    <TextBlock Style="{StaticResource Body}" Text="60fps 이상, 끊기지 않게" FontWeight="SemiBold"/>
+                                    <TextBlock Style="{StaticResource SubText}" Text="프레임이 튀면 멀미가 심해져요" Margin="0,2,0,12"/>
+                                    <TextBlock Style="{StaticResource Body}" Text="방은 밝게, 화면과는 거리를 두고" FontWeight="SemiBold"/>
+                                    <TextBlock Style="{StaticResource SubText}" Text="환기를 자주 하면 회복이 빨라요"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Grid>
+
+        <Border Grid.ColumnSpan="2" BorderBrush="{StaticResource Line}" BorderThickness="1" IsHitTestVisible="False"/>
+    </Grid>
+</Window>

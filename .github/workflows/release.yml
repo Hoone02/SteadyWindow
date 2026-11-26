@@ -1,0 +1,47 @@
+name: Release
+
+# v로 시작하는 태그를 올리면(예: v0.2.0) 빌드 → 테스트 → 설치기 생성 → GitHub 릴리즈 게시.
+# 설치된 앱은 다음에 켤 때 이 릴리즈를 보고 자동으로 업데이트한다.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          dotnet-version: 8.0.x
+
+      - name: Version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Test
+        run: dotnet test -c Release --filter "Category!=Integration"
+
+      - name: Publish
+        run: dotnet publish src/SteadyWindow/SteadyWindow.csproj -c Release -r win-x64 --self-contained -p:Version=${{ steps.ver.outputs.version }} -o artifacts/publish
+
+      - name: Install vpk
+        run: dotnet tool install -g vpk --version 1.2.161
+
+      - name: Download previous release (for delta updates)
+        continue-on-error: true
+        run: vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} -o artifacts/releases
+
+      - name: Pack
+        run: vpk pack -u SteadyWindow -v ${{ steps.ver.outputs.version }} -p artifacts/publish -e SteadyWindow.exe -o artifacts/releases --packTitle SteadyWindow --packAuthors Hoone02 -i src/SteadyWindow/Assets/app.ico
+
+      - name: Upload to GitHub Releases
+        run: vpk upload github --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} -o artifacts/releases --publish --releaseName "SteadyWindow ${{ steps.ver.outputs.version }}" --tag ${{ github.ref_name }}
